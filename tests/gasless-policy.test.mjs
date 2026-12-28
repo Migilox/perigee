@@ -174,6 +174,15 @@ test("disabled chain is denied", () => {
   assert.ok(relayer.quote(evm()).reasons.includes("chain-disabled"));
 });
 
+test("empty identity fields and unset fee payer are denied", () => {
+  const { relayer } = setup();
+  assert.ok(relayer.quote(sol({ userId: "" })).reasons.includes("invalid-request"));
+  assert.ok(relayer.quote(sol({ userWallet: "", signers: [""] })).reasons.includes("user-signature-missing"));
+  const unset = setup({ SOLANA_FEE_PAYER_PUBKEY: "" });
+  assert.ok(unset.relayer.quote(sol()).reasons.includes("invalid-request"));
+  assert.ok(relayer.quote(evm({ sender: "" })).reasons.includes("invalid-request"));
+});
+
 test("live mode without broadcaster is blocked and stays simulated", async () => {
   const { relayer } = setup({ DRY_RUN: "false", ALLOW_LIVE_BROADCAST: "true" });
   const r = await relayer.sponsor(sol());

@@ -44,8 +44,10 @@ Safety defaults:
   until they are configured.
 - SOL/PRG and ETH/PRG conversion rates in `.env.example` are configurable placeholders
   pending live price feeds.
-- When `PERIGEE_SESSION_SECRET` is set, quote and sponsor require a signed session and
-  bind `userId` from that session.
+- Solana sponsorship also requires `SOLANA_FEE_PAYER_PUBKEY`; empty wallets, senders,
+  and user IDs are rejected.
+- When `PERIGEE_SESSION_SECRET` is set, quote, sponsor, and reserve require a signed
+  session, and quote/sponsor bind `userId` from that session.
 
 Configuration lives in `.env.example`. Pages Functions read the same names from the
 Cloudflare Pages project environment. Secret values belong in Cloudflare secret

@@ -34,7 +34,7 @@ export class SponsorshipPolicy {
     const reasons: DenyReason[] = [];
     const notes: string[] = [];
 
-    if (!req || !req.userId || (req.chain !== "solana" && req.chain !== "evm")) {
+    if (!req || !norm(req.userId) || (req.chain !== "solana" && req.chain !== "evm")) {
       return { allowed: false, reasons: ["invalid-request"], estimatedFeeNative: 0n, reserveChargeMicro: 0n, notes };
     }
     if (!config.enabledChains.includes(req.chain)) reasons.push("chain-disabled");
@@ -62,7 +62,10 @@ export class SponsorshipPolicy {
       else if (req.instructions.some((ix) => !allowed.has(norm(ix.programId)))) reasons.push("target-not-allowlisted");
 
       // The user must sign; the ecosystem fee payer must not be the user's own wallet.
-      if (!(req.signers ?? []).map(norm).includes(norm(req.userWallet))) reasons.push("user-signature-missing");
+      if (!norm(req.userWallet) || !(req.signers ?? []).map(norm).filter(Boolean).includes(norm(req.userWallet))) {
+        reasons.push("user-signature-missing");
+      }
+      if (!config.solana.feePayerPubkey) reasons.push("invalid-request");
       if (config.solana.feePayerPubkey && norm(req.userWallet) === config.solana.feePayerPubkey) {
         reasons.push("fee-payer-is-user");
       }
@@ -74,6 +77,7 @@ export class SponsorshipPolicy {
       if (fee > config.solana.maxFeeLamportsPerTx) reasons.push("per-tx-cap-exceeded");
     } else {
       if (req.mode !== "evm-erc4337" && req.mode !== "evm-eip7702") reasons.push("mode-mismatch");
+      if (!norm(req.sender)) reasons.push("invalid-request");
       fee = req.maxGasCostWei ?? 0n;
       rate = config.reserve.weiPrice;
       dailyCap = config.evm.dailyGasWeiCap;

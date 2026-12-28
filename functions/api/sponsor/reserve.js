@@ -2,7 +2,7 @@ import { json } from "../auth/_lib.js";
 import { handleSponsorRoute } from "./_lib.js";
 
 export async function onRequestGet(context) {
-  return handleSponsorRoute(context, { requireAuth: false });
+  return handleSponsorRoute(context);
 }
 
 export async function onRequestPost() {

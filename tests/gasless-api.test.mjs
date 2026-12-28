@@ -13,8 +13,13 @@ import { sessionCookie } from "../functions/api/auth/_lib.js";
 const ORIGIN = "https://perigee.test";
 const SOL_PROGRAM = "Per1geeProgram111111111111111111111111111111";
 
+const FEE_PAYER = "FeePayer11111111111111111111111111111111111";
+
 function handler() {
-  const config = loadConfig({ SOLANA_ALLOWED_PROGRAMS: SOL_PROGRAM });
+  const config = loadConfig({
+    SOLANA_ALLOWED_PROGRAMS: SOL_PROGRAM,
+    SOLANA_FEE_PAYER_PUBKEY: FEE_PAYER,
+  });
   return createSponsorHandler(createRelayer({ config }));
 }
 
@@ -25,6 +30,7 @@ const body = (over = {}) => ({
   serializedTxBase64: "AQ==",
   instructions: [{ programId: SOL_PROGRAM }],
   signers: ["UserWallet111"],
+  feePayer: FEE_PAYER,
   estimatedFeeLamports: "5000",
   ...over,
 });
@@ -117,11 +123,23 @@ test("Pages Functions: default env denies sponsorship and keeps dry-run", async 
 
   const method = await sponsorGet({ request: new Request(`${ORIGIN}/api/sponsor`), env });
   assert.equal(method.status, 405);
+
+  const badMode = await handler()(
+    new Request(`${ORIGIN}/api/sponsor`, {
+      method: "POST",
+      body: JSON.stringify({ chain: "evm", mode: "evm-unknown", userId: "u", sender: "0xabc", chainId: 1, calls: [], maxGasCostWei: "1" }),
+    }),
+  );
+  assert.equal(badMode.status, 400);
 });
 
 test("Pages Functions: configured allowlist simulates in dry-run with no network", async () => {
   resetSponsorRuntime();
-  const env = { SOLANA_ALLOWED_PROGRAMS: SOL_PROGRAM, DRY_RUN: "true" };
+  const env = {
+    SOLANA_ALLOWED_PROGRAMS: SOL_PROGRAM,
+    SOLANA_FEE_PAYER_PUBKEY: FEE_PAYER,
+    DRY_RUN: "true",
+  };
   const res = await sponsorPost({
     request: new Request(`${ORIGIN}/api/sponsor`, { method: "POST", body: JSON.stringify(body()) }),
     env,
@@ -137,6 +155,7 @@ test("Pages Functions: session secret requires auth and binds userId from the se
   resetSponsorRuntime();
   const env = {
     SOLANA_ALLOWED_PROGRAMS: SOL_PROGRAM,
+    SOLANA_FEE_PAYER_PUBKEY: FEE_PAYER,
     PERIGEE_SESSION_SECRET: "session-secret",
   };
   const unauth = await sponsorPost({
@@ -144,6 +163,13 @@ test("Pages Functions: session secret requires auth and binds userId from the se
     env,
   });
   assert.equal(unauth.status, 401);
+  const unauthQuote = await quotePost({
+    request: new Request(`${ORIGIN}/api/sponsor/quote`, { method: "POST", body: JSON.stringify(body()) }),
+    env,
+  });
+  assert.equal(unauthQuote.status, 401);
+  const unauthReserve = await reserveGet({ request: new Request(`${ORIGIN}/api/sponsor/reserve`), env });
+  assert.equal(unauthReserve.status, 401);
 
   const cookie = await sessionCookie({ provider: "x", id: "42", username: "orbit" }, env.PERIGEE_SESSION_SECRET);
   const authed = await sponsorPost({

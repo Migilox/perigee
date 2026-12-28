@@ -37,12 +37,14 @@ function toBig(v: unknown): bigint {
 export function parseSponsorRequest(body: Json): SponsorRequest {
   if (body.chain === "solana") {
     const ixs = Array.isArray(body.instructions) ? (body.instructions as Json[]) : [];
+    const serializedTxBase64 = String(body.serializedTxBase64 ?? "");
+    if (!serializedTxBase64) throw new Error("serializedTxBase64 is required");
     return {
       chain: "solana",
       mode: "solana-fee-payer",
       userId: String(body.userId ?? ""),
       userWallet: String(body.userWallet ?? ""),
-      serializedTxBase64: String(body.serializedTxBase64 ?? ""),
+      serializedTxBase64,
       instructions: ixs.map((i) => ({ programId: String(i.programId ?? ""), ...(i.name ? { name: String(i.name) } : {}) })),
       signers: Array.isArray(body.signers) ? (body.signers as unknown[]).map(String) : [],
       ...(body.feePayer ? { feePayer: String(body.feePayer) } : {}),
@@ -50,6 +52,9 @@ export function parseSponsorRequest(body: Json): SponsorRequest {
     };
   }
   if (body.chain === "evm") {
+    if (body.mode !== undefined && body.mode !== "evm-erc4337" && body.mode !== "evm-eip7702") {
+      throw new Error("mode must be 'evm-erc4337' or 'evm-eip7702'");
+    }
     const mode = body.mode === "evm-eip7702" ? "evm-eip7702" : "evm-erc4337";
     const calls = Array.isArray(body.calls) ? (body.calls as Json[]) : [];
     return {
