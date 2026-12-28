@@ -37,6 +37,61 @@
           <figcaption>$PRG token card</figcaption>
         </figure>
       </section>
+
+      <section class="economy" id="economy-console" aria-labelledby="economy-title">
+        <div class="economy-head">
+          <img class="economy-eye" src="/brand/prg-eye-mandala.svg" width="96" height="96" alt="" aria-hidden="true" />
+          <div>
+            <p class="kicker">Live Self-Subsistent Currency</p>
+            <h2 id="economy-title">Perigee Live Economy Console</h2>
+            <p class="economy-sub">Orbits are earned in play. Every sink spend recycles 75% to the Rewards Vault, 20% to Operations, and 5% to lock/burn. The daily $PRG governor pays out at most 0.5% of the live vault, so the vault never runs dry. $PRG supply stays fixed at 100,000,000.</p>
+          </div>
+        </div>
+
+        <div class="balances" id="balances">
+          <article class="stat stat-amber"><span>Player Orbits</span><strong data-balance="playerOrbits">—</strong></article>
+          <article class="stat stat-ice"><span>Player $PRG</span><strong data-balance="playerPrg">—</strong></article>
+          <article class="stat stat-amber"><span>Rewards Vault $PRG</span><strong data-balance="rewardsVault">—</strong></article>
+          <article class="stat stat-ice"><span>Operations Reserve $PRG</span><strong data-balance="operationsReserve">—</strong></article>
+          <article class="stat stat-rust"><span>Burned / Locked $PRG</span><strong data-balance="burned">—</strong></article>
+          <article class="stat stat-amber"><span>Governor cap today</span><strong data-balance="dailyCap">—</strong><small data-balance="capNote"></small></article>
+        </div>
+
+        <p class="supply-line" id="supply-line"></p>
+        <p class="economy-status" id="economy-status" role="status" aria-live="polite"></p>
+
+        <div class="actions" id="economy-actions">
+          <button type="button" data-action="mission">Complete Mission (+180 Orbits)</button>
+          <button type="button" data-action="mandala-skin">Buy 5D Mandala Skin (-400 Orbits)</button>
+          <button type="button" data-action="orbital-upgrade">Orbital Upgrade (-650 Orbits)</button>
+          <button type="button" data-action="tournament-entry">Tournament Entry (-250 Orbits)</button>
+          <button type="button" data-action="marketplace">Marketplace Trade Fee (5% of 1,000 Orbits)</button>
+          <button type="button" data-action="convert" class="primary">Convert Orbits → $PRG</button>
+          <button type="button" data-action="day">Simulate +1 Day</button>
+          <button type="button" data-action="days30">Simulate +30 Days</button>
+          <button type="button" data-action="reset" class="ghost">Reset</button>
+        </div>
+
+        <div class="split-panel">
+          <h3>Closed-loop split</h3>
+          <div class="split-bar" aria-hidden="true">
+            <span class="split-rewards" style="width:75%">75%</span>
+            <span class="split-ops" style="width:20%">20%</span>
+            <span class="split-burn" style="width:5%">5%</span>
+          </div>
+          <ul class="split-legend">
+            <li><i class="dot rewards"></i> 75% Rewards Vault <b data-split="rewards">0</b> $PRG</li>
+            <li><i class="dot ops"></i> 20% Operations Reserve <b data-split="operations">0</b> $PRG</li>
+            <li><i class="dot burn"></i> 5% Locked / Burned <b data-split="burned">0</b> $PRG</li>
+          </ul>
+          <p class="day-report" id="day-report">No simulated day yet. Simulate a day to route Raydium LP fees and active-player sinks.</p>
+        </div>
+
+        <div class="ledger-panel">
+          <h3>Recent ledger</h3>
+          <ol class="ledger" id="ledger"></ol>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
