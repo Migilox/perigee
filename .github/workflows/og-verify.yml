@@ -1,0 +1,77 @@
+name: Weekly OG Card Verification
+
+on:
+  schedule:
+    - cron: "0 14 * * 1" # Every Monday at 14:00 UTC
+  workflow_dispatch:
+
+jobs:
+  verify-og:
+    name: Verify x:game OG Metadata & Images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Curl live URL and assert og:type and og:image
+        env:
+          LIVE_URL: ${{ vars.PERIGEE_LIVE_URL }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${LIVE_URL:-}" ]; then
+            echo "Set repository variable PERIGEE_LIVE_URL (e.g. https://perigee.example.com)"
+            exit 1
+          fi
+
+          curl -fsSL -A "Perigee-OG-Monitor/1.0" "$LIVE_URL" -o /tmp/perigee.html
+
+          OG_TYPE=$(node -e '
+            const html = require("node:fs").readFileSync("/tmp/perigee.html", "utf8");
+            const tags = html.match(/<meta\b[^>]*>/gi) || [];
+            for (const tag of tags) {
+              if (/property=["'\'']og:type["'\'']/i.test(tag)) {
+                const m = tag.match(/content=["'\'']([^"'\'']+)["'\'']/i);
+                if (m) { console.log(m[1].trim()); process.exit(0); }
+              }
+            }
+          ')
+
+          if [ "$OG_TYPE" != "x:game" ]; then
+            echo "FAIL: expected og:type='x:game', got '${OG_TYPE:-<missing>}'"
+            exit 1
+          fi
+          echo "OK: og:type is x:game"
+
+          OG_IMAGE=$(node -e '
+            const html = require("node:fs").readFileSync("/tmp/perigee.html", "utf8");
+            const tags = html.match(/<meta\b[^>]*>/gi) || [];
+            for (const tag of tags) {
+              if (/property=["'\'']og:image["'\'']/i.test(tag)) {
+                const m = tag.match(/content=["'\'']([^"'\'']+)["'\'']/i);
+                if (m) {
+                  const resolved = new URL(m[1].trim(), process.env.LIVE_URL).toString();
+                  console.log(resolved);
+                  process.exit(0);
+                }
+              }
+            }
+          ')
+
+          if [ -z "${OG_IMAGE:-}" ]; then
+            echo "FAIL: missing og:image meta tag"
+            exit 1
+          fi
+
+          check_image() {
+            local url="$1"
+            local status
+            status=$(curl -sS -L -o /dev/null -w "%{http_code}" "$url")
+            if [ "$status" != "200" ]; then
+              echo "FAIL: $url returned HTTP $status"
+              exit 1
+            fi
+            echo "OK: $url -> HTTP 200"
+          }
+
+          check_image "$OG_IMAGE"
+          check_image "${LIVE_URL%/}/og/perigee-x-game-5d.png"
+          check_image "${LIVE_URL%/}/og/prg-token-card-5d.png"

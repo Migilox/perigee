@@ -1,0 +1,132 @@
+name: Perigee CI & Cloudflare Pages Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: perigee-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Validate, Build & Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck --if-present
+
+      - name: Run tests
+        run: npm test --if-present
+
+      - name: Validate src/lib/og/site.json & Esoteric 5D public/ assets
+        run: |
+          node - <<'EOF'
+          const fs = require("node:fs");
+          const path = require("node:path");
+
+          const siteJsonPath = path.resolve("src/lib/og/site.json");
+          if (!fs.existsSync(siteJsonPath)) {
+            console.error(`Missing ${siteJsonPath}`);
+            process.exit(1);
+          }
+
+          let site;
+          try {
+            site = JSON.parse(fs.readFileSync(siteJsonPath, "utf8"));
+          } catch (err) {
+            console.error("Invalid JSON in src/lib/og/site.json:", err.message);
+            process.exit(1);
+          }
+
+          const requiredAssets = [
+            "public/brand/prg-emblem-5d.svg",
+            "public/brand/prg-eye-mandala.svg",
+            "public/brand/perigee-wordmark-5d.svg",
+            "public/og/perigee-x-game-5d.png",
+            "public/og/prg-token-card-5d.png",
+          ];
+
+          // Collect every /brand/* and /og/* path referenced in site.json
+          const referenced = new Set();
+          const walk = (node) => {
+            if (typeof node === "string") {
+              if (node.startsWith("/brand/") || node.startsWith("/og/")) {
+                referenced.add(path.join("public", node.replace(/^\/+/, "")));
+              }
+            } else if (Array.isArray(node)) {
+              node.forEach(walk);
+            } else if (node && typeof node === "object") {
+              Object.values(node).forEach(walk);
+            }
+          };
+          walk(site);
+
+          const allToCheck = new Set([...requiredAssets, ...referenced]);
+          const errors = [];
+
+          for (const relPath of allToCheck) {
+            const absPath = path.resolve(relPath);
+            if (!fs.existsSync(absPath)) {
+              errors.push(`Missing asset: ${relPath}`);
+              continue;
+            }
+            const buf = fs.readFileSync(absPath);
+            if (buf.length === 0) {
+              errors.push(`Empty asset: ${relPath}`);
+              continue;
+            }
+            if (relPath.endsWith(".png")) {
+              const isPng =
+                buf.length >= 8 &&
+                buf[0] === 0x89 &&
+                buf[1] === 0x50 &&
+                buf[2] === 0x4e &&
+                buf[3] === 0x47;
+              if (!isPng) errors.push(`Invalid PNG header: ${relPath}`);
+            }
+            if (relPath.endsWith(".svg")) {
+              if (!buf.toString("utf8").includes("<svg")) {
+                errors.push(`Invalid SVG (no <svg> tag): ${relPath}`);
+              }
+            }
+          }
+
+          if (errors.length > 0) {
+            console.error("Asset validation failed:\n- " + errors.join("\n- "));
+            process.exit(1);
+          }
+
+          console.log(`Validated ${allToCheck.size} brand/OG assets against site.json.`);
+          EOF
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Deploy to Cloudflare Pages
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=perigee --branch=main

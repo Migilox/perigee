@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">PRG Esoteric 5D open-eye celestial mandala emblem</title>
+  <defs>
+    <radialGradient id="void" cx="50%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#1a1420"/>
+      <stop offset="55%" stop-color="#07080c"/>
+      <stop offset="100%" stop-color="#030406"/>
+    </radialGradient>
+    <radialGradient id="iris" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="28%" stop-color="#ffbe55"/>
+      <stop offset="62%" stop-color="#e7a24a"/>
+      <stop offset="100%" stop-color="#7a3a22"/>
+    </radialGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7ce8ff"/>
+      <stop offset="50%" stop-color="#ffbe55"/>
+      <stop offset="100%" stop-color="#ff5e4d"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#void)"/>
+  <g fill="none" stroke="#9eb4c6" stroke-opacity="0.35">
+    <circle cx="256" cy="256" r="228"/>
+    <circle cx="256" cy="256" r="206" stroke-dasharray="2 8"/>
+    <circle cx="256" cy="256" r="184" stroke="#e7a24a" stroke-opacity="0.45"/>
+  </g>
+  <g fill="none" stroke="url(#lid)" stroke-width="1.4" opacity="0.9" filter="url(#glow)">
+    <ellipse cx="256" cy="256" rx="168" ry="78" transform="rotate(-18 256 256)"/>
+    <ellipse cx="256" cy="256" rx="168" ry="78" transform="rotate(42 256 256)"/>
+    <ellipse cx="256" cy="256" rx="148" ry="54" transform="rotate(78 256 256)"/>
+  </g>
+  <g fill="#ffbe55">
+    <circle cx="256" cy="42" r="3.2"/>
+    <circle cx="430" cy="150" r="2.4"/>
+    <circle cx="448" cy="330" r="2.8"/>
+    <circle cx="300" cy="468" r="2.2"/>
+    <circle cx="92" cy="360" r="2.6"/>
+    <circle cx="70" cy="168" r="2.2"/>
+    <circle cx="188" cy="58" r="1.8" fill="#7ce8ff"/>
+    <circle cx="400" cy="420" r="1.8" fill="#7ce8ff"/>
+  </g>
+  <g fill="none" stroke="#ebe6dc" stroke-opacity="0.55" stroke-width="1">
+    <path d="M256 78 L268 112 L256 104 L244 112 Z"/>
+    <path d="M256 434 L268 400 L256 408 L244 400 Z"/>
+    <path d="M78 256 L112 244 L104 256 L112 268 Z"/>
+    <path d="M434 256 L400 244 L408 256 L400 268 Z"/>
+  </g>
+  <!-- open eye -->
+  <path d="M78 256 C140 150 372 150 434 256 C372 362 140 362 78 256 Z" fill="#12141c" stroke="url(#lid)" stroke-width="6" filter="url(#glow)"/>
+  <path d="M104 256 C156 176 356 176 408 256 C356 336 156 336 104 256 Z" fill="none" stroke="#7ce8ff" stroke-opacity="0.55" stroke-width="1.5"/>
+  <circle cx="256" cy="256" r="62" fill="url(#iris)" stroke="#ffbe55" stroke-width="2"/>
+  <circle cx="256" cy="256" r="46" fill="none" stroke="#07080c" stroke-opacity="0.35" stroke-width="8" stroke-dasharray="3 5"/>
+  <circle cx="256" cy="256" r="24" fill="#07080c"/>
+  <circle cx="246" cy="246" r="7" fill="#ebe6dc" opacity="0.9"/>
+  <g stroke="#ffbe55" stroke-width="1.2" opacity="0.8">
+    <path d="M256 168 V188"/>
+    <path d="M256 324 V344"/>
+    <path d="M168 256 H188"/>
+    <path d="M324 256 H344"/>
+  </g>
+</svg>

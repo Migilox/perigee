@@ -1,0 +1,28 @@
+{
+  "name": "Perigee",
+  "title": "Perigee — Esoteric 5D",
+  "description": "Perigee is an indie game. The universe, revealed.",
+  "ogType": "x:game",
+  "theme": {
+    "void": "#07080c",
+    "paper": "#ebe6dc",
+    "amber": "#e7a24a",
+    "ice": "#9eb4c6",
+    "rust": "#d46a58",
+    "ink": "#12141c",
+    "luminousAmber": "#ffbe55",
+    "luminousIce": "#7ce8ff",
+    "luminousRust": "#ff5e4d"
+  },
+  "brand": {
+    "emblem": "/brand/prg-emblem-5d.svg",
+    "eyeMandala": "/brand/prg-eye-mandala.svg",
+    "wordmark": "/brand/perigee-wordmark-5d.svg"
+  },
+  "og": {
+    "image": "/og/perigee-x-game-5d.png",
+    "tokenCard": "/og/prg-token-card-5d.png",
+    "imageWidth": 1200,
+    "imageHeight": 630
+  }
+}
