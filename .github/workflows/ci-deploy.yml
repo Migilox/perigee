@@ -36,6 +36,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck --if-present
 
+      - name: Restore binary OG PNGs from base64 if needed
+        run: node scripts/restore-og-pngs.mjs
+
       - name: Run tests
         run: npm test --if-present
 
