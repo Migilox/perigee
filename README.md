@@ -79,5 +79,7 @@ devnet endpoint. Do not point the demo at mainnet.
 
 As of this change, `requestAirdrop` on `https://api.devnet.solana.com` returns
 HTTP 410 (`The RPC faucet is closed on this cluster`). The demo then tries the
-agent faucet at `https://0tx.io/drip/v1/sol`. If that is also limited, fund the
-throwaway fee-payer on devnet and rerun `npm run demo:devnet`.
+agent faucet at `https://0tx.io/drip/v1/sol`. That request body uses the field
+`devnet_address` (the fee-payer public key), not `address`. If that faucet is
+also limited, fund the throwaway fee-payer on devnet and rerun
+`npm run demo:devnet`.
