@@ -4,6 +4,7 @@ import {
   type PriceRatio,
 } from "./reserve/operations-reserve.ts";
 import { isSolanaPublicKey } from "./solana/pubkey.ts";
+import { parseCluster, type SolanaCluster } from "./solana/cluster.ts";
 
 /**
  * Public Perigee treasury / Operations Reserve receiving address.
@@ -13,6 +14,7 @@ import { isSolanaPublicKey } from "./solana/pubkey.ts";
 export const DEFAULT_TREASURY_SOLANA_ADDRESS = "Aip4cMU5ZvSXf6t89bfp6WVH1aoPsM3ffYfoGuc4Bghg";
 
 export interface SolanaConfig {
+  cluster: SolanaCluster;
   rpcUrl: string;
   feePayerPubkey: string;
   feePayerSecretRef: string;
@@ -127,6 +129,7 @@ export function loadConfig(env: Env = defaultEnv()): RelayerConfig {
     enabledChains: chains,
     treasurySolanaAddress,
     solana: {
+      cluster: parseCluster(env.SOLANA_CLUSTER),
       rpcUrl: env.SOLANA_RPC_URL ?? "",
       feePayerPubkey,
       feePayerSecretRef: env.SOLANA_FEE_PAYER_SECRET_REF ?? "SOLANA_FEE_PAYER_SECRET",

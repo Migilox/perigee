@@ -204,3 +204,41 @@ test("live mode without broadcaster is blocked and stays simulated", async () =>
   assert.equal(r.status, "blocked");
   assert.equal(r.dryRun, true);
 });
+
+test("live broadcast is refused on mainnet even with a broadcaster", async () => {
+  let submitted = 0;
+  const config = loadConfig({
+    SOLANA_FEE_PAYER_PUBKEY: FEE_PAYER,
+    SOLANA_ALLOWED_PROGRAMS: SOL_PROGRAM,
+    DRY_RUN: "false",
+    ALLOW_LIVE_BROADCAST: "true",
+    SOLANA_CLUSTER: "mainnet-beta",
+    SOLANA_RPC_URL: "https://api.mainnet-beta.solana.com",
+  });
+  const reserve = new OperationsReserve({
+    balanceMicro: config.reserve.operationsMicro,
+    floorMicro: config.reserve.floorMicro,
+  });
+  const relayer = createRelayer({
+    config,
+    reserve,
+    broadcaster: {
+      async submit() {
+        submitted += 1;
+        return { txRef: "should-not-submit", actualFeeNative: 5000n };
+      },
+    },
+  });
+  const r = await relayer.sponsor(sol());
+  assert.equal(config.solana.cluster, "mainnet-beta");
+  assert.equal(r.status, "blocked");
+  assert.equal(r.dryRun, true);
+  assert.equal(submitted, 0);
+  assert.ok(r.decision.notes.some((n) => /devnet/.test(n)));
+});
+
+test("default cluster is unset so live broadcast stays refused", () => {
+  const c = loadConfig({});
+  assert.equal(c.solana.cluster, "");
+  assert.equal(c.dryRun, true);
+});

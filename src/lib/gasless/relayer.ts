@@ -4,13 +4,14 @@ import { Erc4337Paymaster } from "./evm/erc4337-paymaster.ts";
 import { SponsorshipPolicy } from "./policy/sponsorship-policy.ts";
 import type { UsageStore } from "./policy/usage-store.ts";
 import { nativeFeeToMicroPrg, type OperationsReserve } from "./reserve/operations-reserve.ts";
+import { liveBroadcastAllowedOnCluster } from "./solana/cluster.ts";
 import { SolanaFeePayerRelayer, type SolanaTxInspector } from "./solana/fee-payer-relayer.ts";
 import type { SponsorRequest, SponsorshipResult } from "./types.ts";
 
 /**
- * Live submission is intentionally NOT implemented in this starter.
- * A host app that wants to go live must inject a broadcaster that loads keys
- * from its secret store, and must set DRY_RUN=false and ALLOW_LIVE_BROADCAST=true.
+ * Live submission is devnet-only. A host app must inject a broadcaster that
+ * loads keys from its secret store, set DRY_RUN=false, ALLOW_LIVE_BROADCAST=true,
+ * and SOLANA_CLUSTER=devnet. Mainnet stays dry-run/blocked.
  */
 export interface LiveBroadcaster {
   submit(req: SponsorRequest, plan: Record<string, unknown>): Promise<{ txRef: string; actualFeeNative: bigint }>;
@@ -70,7 +71,9 @@ export class GaslessRelayer {
     if (!decision.allowed) return { request: head, decision, dryRun: this.dryRun, status: "denied" };
 
     const plan = this.plan(r, now) as unknown as Record<string, unknown>;
-    const live = !this.deps.config.dryRun && this.deps.config.allowLiveBroadcast && !!this.deps.broadcaster;
+    const clusterOk = r.chain !== "solana" || liveBroadcastAllowedOnCluster(this.deps.config.solana.cluster);
+    const live =
+      !this.deps.config.dryRun && this.deps.config.allowLiveBroadcast && !!this.deps.broadcaster && clusterOk;
 
     if (!live) {
       // Dry-run (default): account for the simulated sponsorship so caps and
@@ -78,7 +81,13 @@ export class GaslessRelayer {
       this.deps.usage.record({ userId: r.userId, chain: r.chain, feeNative: decision.estimatedFeeNative, at: now });
       this.reserve.chargeSponsorship(decision.reserveChargeMicro, `dry-run:${r.chain}:${r.userId}`, now);
       const blocked = !this.deps.config.dryRun; // live requested but not fully enabled
-      if (blocked) decision.notes.push("Live broadcast requested but not enabled (need ALLOW_LIVE_BROADCAST=true and an injected broadcaster); simulated instead");
+      if (blocked) {
+        decision.notes.push(
+          clusterOk
+            ? "Live broadcast requested but not enabled (need ALLOW_LIVE_BROADCAST=true and an injected broadcaster); simulated instead"
+            : "Live broadcast refused: Solana live submission is allowed only when SOLANA_CLUSTER=devnet",
+        );
+      }
       return { request: head, decision, dryRun: true, status: blocked ? "blocked" : "simulated", plan };
     }
 
