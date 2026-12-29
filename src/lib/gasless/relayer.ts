@@ -46,6 +46,11 @@ export class GaslessRelayer {
     return this.deps.config.dryRun;
   }
 
+  /** Public treasury receiving address. Never used as the fee payer. */
+  get treasurySolanaAddress(): string {
+    return this.deps.config.treasurySolanaAddress;
+  }
+
   /** Evaluate only. Never records usage or charges the reserve. */
   quote(req: SponsorRequest) {
     const checked = this.checked(req);

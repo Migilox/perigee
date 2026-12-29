@@ -3,6 +3,7 @@ export * from "./config.ts";
 export * from "./reserve/operations-reserve.ts";
 export * from "./policy/usage-store.ts";
 export * from "./policy/sponsorship-policy.ts";
+export * from "./solana/pubkey.ts";
 export * from "./solana/fee-payer-relayer.ts";
 export * from "./evm/erc4337-paymaster.ts";
 export * from "./evm/eip7702-sponsor.ts";

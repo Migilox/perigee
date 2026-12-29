@@ -1,3 +1,9 @@
 name = "perigee"
 compatibility_date = "2026-12-01"
 pages_build_output_dir = "dist"
+
+[vars]
+DRY_RUN = "true"
+ALLOW_LIVE_BROADCAST = "false"
+# Public Operations Reserve receiving address. Not a fee-payer and not a secret.
+TREASURY_SOLANA_ADDRESS = "Aip4cMU5ZvSXf6t89bfp6WVH1aoPsM3ffYfoGuc4Bghg"

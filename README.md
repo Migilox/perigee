@@ -33,7 +33,8 @@ Cloudflare Pages Functions:
 
 - `POST /api/sponsor/quote` — policy decision only; does not charge the reserve
 - `POST /api/sponsor` — dry-run simulation by default
-- `GET /api/sponsor/reserve` — Operations Reserve snapshot
+- `GET /api/sponsor/reserve` — Operations Reserve snapshot, including the public
+  treasury receiving address
 
 Safety defaults:
 
@@ -46,6 +47,11 @@ Safety defaults:
   pending live price feeds.
 - Solana sponsorship also requires `SOLANA_FEE_PAYER_PUBKEY`; empty wallets, senders,
   and user IDs are rejected.
+- `TREASURY_SOLANA_ADDRESS` defaults to the public Operations Reserve receiving
+  address `Aip4cMU5ZvSXf6t89bfp6WVH1aoPsM3ffYfoGuc4Bghg`. It is not a fee-payer.
+  Config load rejects a fee-payer public key that equals this treasury address.
+  The fee-payer remains a separate burner keypair supplied only through
+  `SOLANA_FEE_PAYER_SECRET`.
 - When `PERIGEE_SESSION_SECRET` is set, quote, sponsor, and reserve require a signed
   session, and quote/sponsor bind `userId` from that session.
 

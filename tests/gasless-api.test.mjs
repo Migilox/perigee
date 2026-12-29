@@ -64,6 +64,7 @@ test("bad body -> 400, GET reserve snapshot works", async () => {
   assert.equal(j.dryRun, true);
   assert.equal(j.reserve.healthy, true);
   assert.equal(j.reserve.balanceMicro, "25000000000000");
+  assert.equal(j.treasurySolanaAddress, "Aip4cMU5ZvSXf6t89bfp6WVH1aoPsM3ffYfoGuc4Bghg");
 });
 
 test("paymasterAndData packing and max cost", () => {
@@ -120,6 +121,7 @@ test("Pages Functions: default env denies sponsorship and keeps dry-run", async 
   const snapBody = await snap.json();
   assert.equal(snapBody.dryRun, true);
   assert.equal(snapBody.reserve.healthy, true);
+  assert.equal(snapBody.treasurySolanaAddress, "Aip4cMU5ZvSXf6t89bfp6WVH1aoPsM3ffYfoGuc4Bghg");
 
   const method = await sponsorGet({ request: new Request(`${ORIGIN}/api/sponsor`), env });
   assert.equal(method.status, 405);

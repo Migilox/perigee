@@ -57,10 +57,25 @@ test("defaults are safe: dry-run on, live broadcast off, empty allowlists", () =
   const c = loadConfig({});
   assert.equal(c.dryRun, true);
   assert.equal(c.allowLiveBroadcast, false);
+  assert.equal(c.treasurySolanaAddress, "Aip4cMU5ZvSXf6t89bfp6WVH1aoPsM3ffYfoGuc4Bghg");
+  assert.notEqual(c.solana.feePayerPubkey, c.treasurySolanaAddress);
   assert.deepEqual(c.solana.allowedPrograms, []);
   assert.deepEqual(c.evm.allowedTargets, []);
   assert.deepEqual(c.evm.allowedSelectors, []);
   assert.deepEqual(c.evm.allowedDelegates, []);
+});
+
+test("treasury address must be a base58 32-byte key and cannot be the fee payer", () => {
+  assert.throws(() => loadConfig({ TREASURY_SOLANA_ADDRESS: "not-a-solana-key" }), /TREASURY_SOLANA_ADDRESS/);
+  assert.throws(() => loadConfig({ TREASURY_SOLANA_ADDRESS: "Aip4cMU5ZvSXf6t89bfp6WVH1aoPsM3ffYfoGuc4Bg" }), /TREASURY_SOLANA_ADDRESS/);
+  assert.throws(
+    () =>
+      loadConfig({
+        TREASURY_SOLANA_ADDRESS: "Aip4cMU5ZvSXf6t89bfp6WVH1aoPsM3ffYfoGuc4Bghg",
+        SOLANA_FEE_PAYER_PUBKEY: "Aip4cMU5ZvSXf6t89bfp6WVH1aoPsM3ffYfoGuc4Bghg",
+      }),
+    /must not equal TREASURY_SOLANA_ADDRESS/,
+  );
 });
 
 test("empty allowlist denies everything", () => {

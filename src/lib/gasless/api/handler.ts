@@ -79,7 +79,11 @@ export function createSponsorHandler(relayer: GaslessRelayer, options: SponsorHa
   return async function handle(request: Request): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname.endsWith("/reserve")) {
-      return json({ dryRun: relayer.dryRun, reserve: relayer.reserve.snapshot() });
+      return json({
+        dryRun: relayer.dryRun,
+        treasurySolanaAddress: relayer.treasurySolanaAddress,
+        reserve: relayer.reserve.snapshot(),
+      });
     }
     if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
 

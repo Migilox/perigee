@@ -66,6 +66,12 @@ export class SponsorshipPolicy {
         reasons.push("user-signature-missing");
       }
       if (!config.solana.feePayerPubkey) reasons.push("invalid-request");
+      if (config.solana.feePayerPubkey && config.solana.feePayerPubkey === config.treasurySolanaAddress) {
+        reasons.push("invalid-request");
+      }
+      if (req.feePayer && norm(req.feePayer) === config.treasurySolanaAddress) {
+        reasons.push("fee-payer-mismatch");
+      }
       if (config.solana.feePayerPubkey && norm(req.userWallet) === config.solana.feePayerPubkey) {
         reasons.push("fee-payer-is-user");
       }

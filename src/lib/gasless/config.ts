@@ -3,6 +3,14 @@ import {
   INITIAL_OPERATIONS_RESERVE_MICRO,
   type PriceRatio,
 } from "./reserve/operations-reserve.ts";
+import { isSolanaPublicKey } from "./solana/pubkey.ts";
+
+/**
+ * Public Perigee treasury / Operations Reserve receiving address.
+ * Incoming funds (direct payments, claimed Raydium LP fees) land here.
+ * This is not a fee-payer and holds no signing key.
+ */
+export const DEFAULT_TREASURY_SOLANA_ADDRESS = "Aip4cMU5ZvSXf6t89bfp6WVH1aoPsM3ffYfoGuc4Bghg";
 
 export interface SolanaConfig {
   rpcUrl: string;
@@ -48,6 +56,8 @@ export interface RelayerConfig {
   dryRun: boolean;
   allowLiveBroadcast: boolean;
   enabledChains: ChainKind[];
+  /** Public receiving address for the Operations Reserve. Never used as fee payer. */
+  treasurySolanaAddress: string;
   solana: SolanaConfig;
   evm: EvmConfig;
   policy: PolicyConfig;
@@ -94,17 +104,31 @@ function defaultEnv(): Env {
   return proc?.env ?? {};
 }
 
+function treasuryAddress(env: Env): string {
+  const raw = (env.TREASURY_SOLANA_ADDRESS ?? DEFAULT_TREASURY_SOLANA_ADDRESS).trim();
+  if (!isSolanaPublicKey(raw)) {
+    throw new Error("TREASURY_SOLANA_ADDRESS must be a base58 32-byte Solana public key");
+  }
+  return raw;
+}
+
 export function loadConfig(env: Env = defaultEnv()): RelayerConfig {
   const chains = list(env.ENABLED_CHAINS ?? "solana,evm", true).filter(
     (c): c is ChainKind => c === "solana" || c === "evm",
   );
+  const treasurySolanaAddress = treasuryAddress(env);
+  const feePayerPubkey = (env.SOLANA_FEE_PAYER_PUBKEY ?? "").trim();
+  if (feePayerPubkey && feePayerPubkey === treasurySolanaAddress) {
+    throw new Error("SOLANA_FEE_PAYER_PUBKEY must not equal TREASURY_SOLANA_ADDRESS");
+  }
   return {
     dryRun: (env.DRY_RUN ?? "true").trim().toLowerCase() !== "false",
     allowLiveBroadcast: (env.ALLOW_LIVE_BROADCAST ?? "false").trim().toLowerCase() === "true",
     enabledChains: chains,
+    treasurySolanaAddress,
     solana: {
       rpcUrl: env.SOLANA_RPC_URL ?? "",
-      feePayerPubkey: (env.SOLANA_FEE_PAYER_PUBKEY ?? "").trim(),
+      feePayerPubkey,
       feePayerSecretRef: env.SOLANA_FEE_PAYER_SECRET_REF ?? "SOLANA_FEE_PAYER_SECRET",
       allowedPrograms: list(env.SOLANA_ALLOWED_PROGRAMS),
       maxFeeLamportsPerTx: big(env, "SOLANA_MAX_FEE_LAMPORTS_PER_TX", 100_000n),
